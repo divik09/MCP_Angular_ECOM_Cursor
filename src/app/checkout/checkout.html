@@ -1,0 +1,348 @@
+<div class="checkout-container">
+  @if (orderComplete()) {
+    <!-- Order Complete -->
+    <div class="order-complete">
+      <div class="success-icon">✅</div>
+      <h1>Order Placed Successfully!</h1>
+      <p>Thank you for your purchase. You will receive a confirmation email shortly.</p>
+      <div class="order-details">
+        <h3>Order Summary</h3>
+        <div class="order-item">
+          <img [src]="selectedProduct()?.image" [alt]="selectedProduct()?.name" class="order-image">
+          <div class="order-info">
+            <h4>{{ selectedProduct()?.name }}</h4>
+            <p>{{ selectedProduct()?.description }}</p>
+            <div class="order-price">${{ orderSummary()?.total }}</div>
+          </div>
+        </div>
+      </div>
+      <button (click)="goBackToProducts()" class="continue-shopping-btn">
+        Continue Shopping
+      </button>
+    </div>
+  } @else {
+    <!-- Checkout Form -->
+    <div class="checkout-header">
+      <button (click)="goBackToProducts()" class="back-btn">← Back to Products</button>
+      <h1>Checkout</h1>
+    </div>
+
+    <div class="checkout-content">
+      <!-- Order Summary Sidebar -->
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        @if (orderSummary(); as summary) {
+          <div class="summary-item">
+            <img [src]="summary.product.image" [alt]="summary.product.name" class="product-image">
+            <div class="product-details">
+              <h4>{{ summary.product.name }}</h4>
+              <p>{{ summary.product.description }}</p>
+              <div class="product-price">${{ summary.product.price }}</div>
+            </div>
+          </div>
+          
+          <div class="summary-breakdown">
+            <div class="summary-line">
+              <span>Subtotal:</span>
+              <span>${{ summary.subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="summary-line">
+              <span>Tax (8%):</span>
+              <span>${{ summary.tax.toFixed(2) }}</span>
+            </div>
+            <div class="summary-line">
+              <span>Shipping:</span>
+              <span>{{ summary.shipping === 0 ? 'Free' : '$' + summary.shipping.toFixed(2) }}</span>
+            </div>
+            <div class="summary-line total">
+              <span>Total:</span>
+              <span>${{ summary.total.toFixed(2) }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Checkout Form -->
+      <div class="checkout-form-container">
+        <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" class="checkout-form">
+          <!-- Personal Information -->
+          <div class="form-section">
+            <h3>Personal Information</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="firstName">First Name *</label>
+                <input 
+                  type="text" 
+                  id="firstName" 
+                  formControlName="firstName"
+                  [class.error]="isFieldInvalid('firstName')"
+                  placeholder="Enter your first name">
+                @if (getFieldError('firstName')) {
+                  <span class="error-message">{{ getFieldError('firstName') }}</span>
+                }
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name *</label>
+                <input 
+                  type="text" 
+                  id="lastName" 
+                  formControlName="lastName"
+                  [class.error]="isFieldInvalid('lastName')"
+                  placeholder="Enter your last name">
+                @if (getFieldError('lastName')) {
+                  <span class="error-message">{{ getFieldError('lastName') }}</span>
+                }
+              </div>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input 
+                  type="email" 
+                  id="email" 
+                  formControlName="email"
+                  [class.error]="isFieldInvalid('email')"
+                  placeholder="Enter your email">
+                @if (getFieldError('email')) {
+                  <span class="error-message">{{ getFieldError('email') }}</span>
+                }
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input 
+                  type="tel" 
+                  id="phone" 
+                  formControlName="phone"
+                  [class.error]="isFieldInvalid('phone')"
+                  placeholder="Enter your phone number">
+                @if (getFieldError('phone')) {
+                  <span class="error-message">{{ getFieldError('phone') }}</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Information -->
+          <div class="form-section">
+            <h3>Shipping Address</h3>
+            <div class="form-group">
+              <label for="address">Street Address *</label>
+              <input 
+                type="text" 
+                id="address" 
+                formControlName="address"
+                [class.error]="isFieldInvalid('address')"
+                placeholder="Enter your street address">
+              @if (getFieldError('address')) {
+                <span class="error-message">{{ getFieldError('address') }}</span>
+              }
+            </div>
+            
+            <div class="form-row three-columns">
+              <div class="form-group">
+                <label for="city">City *</label>
+                <input 
+                  type="text" 
+                  id="city" 
+                  formControlName="city"
+                  [class.error]="isFieldInvalid('city')"
+                  placeholder="Enter your city">
+                @if (getFieldError('city')) {
+                  <span class="error-message">{{ getFieldError('city') }}</span>
+                }
+              </div>
+              <div class="form-group">
+                <label for="state">State *</label>
+                <input 
+                  type="text" 
+                  id="state" 
+                  formControlName="state"
+                  [class.error]="isFieldInvalid('state')"
+                  placeholder="Enter your state">
+                @if (getFieldError('state')) {
+                  <span class="error-message">{{ getFieldError('state') }}</span>
+                }
+              </div>
+              <div class="form-group">
+                <label for="zipCode">ZIP Code *</label>
+                <input 
+                  type="text" 
+                  id="zipCode" 
+                  formControlName="zipCode"
+                  [class.error]="isFieldInvalid('zipCode')"
+                  placeholder="12345">
+                @if (getFieldError('zipCode')) {
+                  <span class="error-message">{{ getFieldError('zipCode') }}</span>
+                }
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="country">Country *</label>
+              <select id="country" formControlName="country" [class.error]="isFieldInvalid('country')">
+                <option value="United States">United States</option>
+                <option value="Canada">Canada</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Australia">Australia</option>
+                <option value="Germany">Germany</option>
+                <option value="France">France</option>
+              </select>
+              @if (getFieldError('country')) {
+                <span class="error-message">{{ getFieldError('country') }}</span>
+              }
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="form-section">
+            <h3>Payment Method</h3>
+            <div class="payment-methods">
+              @for (method of paymentMethods; track method.id) {
+                <div class="payment-method" [class.selected]="selectedPaymentMethod() === method.id">
+                  <input 
+                    type="radio" 
+                    [id]="method.id" 
+                    [value]="method.id"
+                    (change)="onPaymentMethodChange(method.id)"
+                    [checked]="selectedPaymentMethod() === method.id">
+                  <label [for]="method.id">
+                    <span class="payment-icon">{{ method.icon }}</span>
+                    <div class="payment-info">
+                      <div class="payment-name">{{ method.name }}</div>
+                      <div class="payment-description">{{ method.description }}</div>
+                    </div>
+                  </label>
+                </div>
+              }
+            </div>
+
+            <!-- Card Details (only show for card payments) -->
+            @if (selectedPaymentMethod() === 'credit' || selectedPaymentMethod() === 'debit') {
+              <div class="card-details">
+                <div class="form-group">
+                  <label for="cardNumber">Card Number *</label>
+                  <input 
+                    type="text" 
+                    id="cardNumber" 
+                    formControlName="cardNumber"
+                    (input)="formatCardNumber($event)"
+                    [class.error]="isFieldInvalid('cardNumber')"
+                    placeholder="1234 5678 9012 3456"
+                    maxlength="19">
+                  @if (getFieldError('cardNumber')) {
+                    <span class="error-message">{{ getFieldError('cardNumber') }}</span>
+                  }
+                </div>
+                
+                <div class="form-row three-columns">
+                  <div class="form-group">
+                    <label for="expiryDate">Expiry Date *</label>
+                    <input 
+                      type="text" 
+                      id="expiryDate" 
+                      formControlName="expiryDate"
+                      (input)="formatExpiryDate($event)"
+                      [class.error]="isFieldInvalid('expiryDate')"
+                      placeholder="MM/YY"
+                      maxlength="5">
+                    @if (getFieldError('expiryDate')) {
+                      <span class="error-message">{{ getFieldError('expiryDate') }}</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label for="cvv">CVV *</label>
+                    <input 
+                      type="text" 
+                      id="cvv" 
+                      formControlName="cvv"
+                      [class.error]="isFieldInvalid('cvv')"
+                      placeholder="123"
+                      maxlength="4">
+                    @if (getFieldError('cvv')) {
+                      <span class="error-message">{{ getFieldError('cvv') }}</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <!-- Empty column for better alignment -->
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label for="cardName">Name on Card *</label>
+                  <input 
+                    type="text" 
+                    id="cardName" 
+                    formControlName="cardName"
+                    [class.error]="isFieldInvalid('cardName')"
+                    placeholder="Enter name as it appears on card">
+                  @if (getFieldError('cardName')) {
+                    <span class="error-message">{{ getFieldError('cardName') }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Cash Payment Info -->
+            @if (selectedPaymentMethod() === 'cash') {
+              <div class="cash-payment-info">
+                <div class="info-box">
+                  <h4>💰 Cash on Delivery</h4>
+                  <p>You will pay in cash when the product is delivered to your address.</p>
+                  <ul>
+                    <li>No advance payment required</li>
+                    <li>Pay only when you receive the product</li>
+                    <li>Exact change preferred</li>
+                    <li>Delivery person will provide receipt</li>
+                  </ul>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Additional Options -->
+          <div class="form-section">
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="saveInfo">
+                <span class="checkmark"></span>
+                Save this information for next time
+              </label>
+              
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="newsletter">
+                <span class="checkmark"></span>
+                Subscribe to our newsletter for updates and offers
+              </label>
+              
+              <label class="checkbox-label required">
+                <input type="checkbox" formControlName="termsAccepted">
+                <span class="checkmark"></span>
+                I agree to the Terms of Service and Privacy Policy *
+              </label>
+              @if (getFieldError('termsAccepted')) {
+                <span class="error-message">{{ getFieldError('termsAccepted') }}</span>
+              }
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="form-actions">
+            <button 
+              type="submit" 
+              [disabled]="isProcessing()"
+              class="submit-btn"
+              [class.processing]="isProcessing()">
+              @if (isProcessing()) {
+                <span class="spinner"></span>
+                Processing Payment...
+              } @else {
+                Complete Order - ${{ orderSummary()?.total?.toFixed(2) }}
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

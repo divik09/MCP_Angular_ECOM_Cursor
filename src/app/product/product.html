@@ -1,0 +1,200 @@
+<div class="product-container">
+  <!-- Header Section -->
+  <div class="product-header">
+    <h1>Electronics Store</h1>
+    <p>Discover the latest electronics with advanced filtering and sorting options</p>
+  </div>
+
+  <!-- Filters and Search Section -->
+  <div class="filters-section">
+    <div class="search-bar">
+      <input 
+        type="text" 
+        placeholder="Search products..." 
+        [value]="searchTerm()"
+        (input)="onSearchChange($event)"
+        class="search-input">
+    </div>
+
+    <div class="filters-grid">
+      <!-- Category Filter -->
+      <div class="filter-group">
+        <label>Category:</label>
+        <select 
+          [value]="selectedCategory()" 
+          (change)="onCategoryChange($event)"
+          class="filter-select">
+          @for (category of categories(); track category) {
+            <option [value]="category">{{ category === 'all' ? 'All Categories' : category }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Vendor Filter -->
+      <div class="filter-group">
+        <label>Vendor:</label>
+        <select 
+          [value]="selectedVendor()" 
+          (change)="onVendorChange($event)"
+          class="filter-select">
+          @for (vendor of vendors(); track vendor) {
+            <option [value]="vendor">{{ vendor === 'all' ? 'All Vendors' : vendor }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Location Filter -->
+      <div class="filter-group">
+        <label>Location:</label>
+        <select 
+          [value]="selectedLocation()" 
+          (change)="onLocationChange($event)"
+          class="filter-select">
+          @for (location of locations(); track location) {
+            <option [value]="location">{{ location === 'all' ? 'All Locations' : location }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Availability Filter -->
+      <div class="filter-group">
+        <label>Availability:</label>
+        <select 
+          [value]="selectedAvailability()" 
+          (change)="onAvailabilityChange($event)"
+          class="filter-select">
+          @for (availability of availabilityOptions(); track availability) {
+            <option [value]="availability">{{ availability === 'all' ? 'All Items' : getAvailabilityText(availability) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <!-- Price Range Filter -->
+    <div class="price-range-filter">
+      <label>Price Range: ${{ priceRange().min }} - ${{ priceRange().max }}</label>
+      <div class="price-inputs">
+        <input 
+          type="range" 
+          min="0" 
+          max="3000" 
+          [value]="priceRange().min"
+          (input)="onPriceRangeChange(+$event.target.value, priceRange().max)"
+          class="price-slider">
+        <input 
+          type="range" 
+          min="0" 
+          max="3000" 
+          [value]="priceRange().max"
+          (input)="onPriceRangeChange(priceRange().min, +$event.target.value)"
+          class="price-slider">
+      </div>
+    </div>
+  </div>
+
+  <!-- Sort Section -->
+  <div class="sort-section">
+    <div class="sort-options">
+      <span>Sort by:</span>
+      <button 
+        (click)="onSortChange('name')" 
+        [class.active]="sortBy() === 'name'"
+        class="sort-btn">
+        Name {{ sortBy() === 'name' ? (sortOrder() === 'asc' ? '↑' : '↓') : '' }}
+      </button>
+      <button 
+        (click)="onSortChange('price')" 
+        [class.active]="sortBy() === 'price'"
+        class="sort-btn">
+        Price {{ sortBy() === 'price' ? (sortOrder() === 'asc' ? '↑' : '↓') : '' }}
+      </button>
+      <button 
+        (click)="onSortChange('rating')" 
+        [class.active]="sortBy() === 'rating'"
+        class="sort-btn">
+        Rating {{ sortBy() === 'rating' ? (sortOrder() === 'asc' ? '↑' : '↓') : '' }}
+      </button>
+      <button 
+        (click)="onSortChange('reviews')" 
+        [class.active]="sortBy() === 'reviews'"
+        class="sort-btn">
+        Reviews {{ sortBy() === 'reviews' ? (sortOrder() === 'asc' ? '↑' : '↓') : '' }}
+      </button>
+    </div>
+    <div class="results-count">
+      {{ filteredProducts().length }} products found
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid">
+    @for (product of filteredProducts(); track product.id) {
+      <div class="product-card">
+        <div class="product-image">
+          <img [src]="product.image" [alt]="product.name" loading="lazy">
+          @if (product.originalPrice && product.originalPrice > product.price) {
+            <div class="discount-badge">
+              {{ Math.round((1 - product.price / product.originalPrice) * 100) }}% OFF
+            </div>
+          }
+        </div>
+        
+        <div class="product-info">
+          <h3 class="product-name">{{ product.name }}</h3>
+          <p class="product-description">{{ product.description }}</p>
+          
+          <div class="product-details">
+            <div class="product-meta">
+              <span class="vendor">{{ product.vendor }}</span>
+              <span class="location">{{ product.location }}</span>
+            </div>
+            
+            <div class="rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-value">{{ product.rating }}</span>
+              <span class="reviews">({{ product.reviews }} reviews)</span>
+            </div>
+          </div>
+          
+          <div class="product-features">
+            @for (feature of product.features.slice(0, 3); track feature) {
+              <span class="feature-tag">{{ feature }}</span>
+            }
+          </div>
+          
+          <div class="product-pricing">
+            <div class="price">
+              <span class="current-price">${{ product.price }}</span>
+              @if (product.originalPrice && product.originalPrice > product.price) {
+                <span class="original-price">${{ product.originalPrice }}</span>
+              }
+            </div>
+            <div class="availability" [class]="getAvailabilityClass(product.availability)">
+              {{ getAvailabilityText(product.availability) }}
+            </div>
+          </div>
+          
+          <button 
+            (click)="buyProduct(product)"
+            [disabled]="product.availability === 'out-of-stock'"
+            class="buy-btn"
+            [class.disabled]="product.availability === 'out-of-stock'">
+            @if (product.availability === 'out-of-stock') {
+              Out of Stock
+            } @else {
+              Buy Now
+            }
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- No Results Message -->
+  @if (filteredProducts().length === 0) {
+    <div class="no-results">
+      <h3>No products found</h3>
+      <p>Try adjusting your filters or search terms</p>
+    </div>
+  }
+</div>

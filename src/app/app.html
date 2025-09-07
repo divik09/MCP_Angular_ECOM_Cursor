@@ -1,0 +1,15 @@
+<!-- Header Component -->
+<app-header 
+  [title]="title()" 
+  [showNavigation]="true" 
+  [isLoggedIn]="false"
+  (menuToggle)="onMenuToggle()"
+  (logout)="onLogout()">
+</app-header>
+
+<!-- Main Content -->
+<main class="main-content">
+  <div class="container">
+    <router-outlet />
+  </div>
+</main>

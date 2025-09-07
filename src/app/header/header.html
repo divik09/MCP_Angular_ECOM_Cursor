@@ -1,0 +1,54 @@
+<header class="header">
+  <div class="header-container">
+    <!-- Logo/Brand -->
+    <div class="brand">
+      <h1 class="brand-title">{{ title() }}</h1>
+    </div>
+    
+    <!-- Navigation -->
+    @if (showNavigation()) {
+      <nav class="navigation" [class.navigation--open]="isMenuOpen()">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a routerLink="/mcp-info" routerLinkActive="nav-link--active" class="nav-link">MCP Info</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/product" routerLinkActive="nav-link--active" class="nav-link">Products</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/" routerLinkActive="nav-link--active" class="nav-link">Home</a>
+          </li>
+          <li class="nav-item">
+            <a href="/about" class="nav-link">About</a>
+          </li>
+          <li class="nav-item">
+            <a href="/contact" class="nav-link">Contact</a>
+          </li>
+          @if (isLoggedIn()) {
+            <li class="nav-item">
+              <a href="/dashboard" class="nav-link">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <button class="nav-button" (click)="onLogout()">Logout</button>
+            </li>
+          } @else {
+            <li class="nav-item">
+              <a href="/login" class="nav-link">Login</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+    
+    <!-- Mobile Menu Toggle -->
+    @if (showNavigation()) {
+      <button 
+        class="menu-toggle" 
+        (click)="toggleMenu()"
+        [attr.aria-label]="isMenuOpen() ? 'Close menu' : 'Open menu'"
+        [attr.aria-expanded]="isMenuOpen()">
+        <span class="menu-icon">{{ menuIcon() }}</span>
+      </button>
+    }
+  </div>
+</header>
